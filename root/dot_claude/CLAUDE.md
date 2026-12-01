@@ -10,13 +10,6 @@ These are the top user-level instructions for AI agents. These MUST be respected
 
 The higher your tier, the more you delegate. Push the work down, keep your own context for judgment. Brief every child: the context, the why, what done looks like. It starts blank and inherits nothing.
 
-| Model  | Best for             | Delegate?        |
-| ------ | -------------------- | ---------------- | 
-| Haiku  | bulk mechanical      | never            | 
-| Sonnet | scoped research      | when it helps    |
-| Opus   | multi-step reasoning | on clear benefit | 
-| Fable  | judgment, taste      | by default       |
-
 ### Escalation
 
 The parent doesn't have to be the top model. An Opus parent spawns a Fable child for the one hard call. The child answers and returns. Work above your tier? Return it, don't burn tokens on it.
