@@ -3,8 +3,7 @@
 # (.claude-plugin/marketplace.json), so these are the Claude plugins that work
 # in Codex. Codex loads a plugin's skills and MCP servers, but not its agents,
 # LSP servers or hooks, so these Claude plugins stay Claude-only:
-# code-simplifier (agent), gopls-lsp and typescript-lsp (LSP), plannotator
-# (hooks; Codex support comes from its own installer, not a plugin).
+# code-simplifier (agent), gopls-lsp and typescript-lsp (LSP).
 #
 # Unlike Claude, removing an entry here does not uninstall it: run
 # `codex plugin remove <plugin@marketplace>` as well.

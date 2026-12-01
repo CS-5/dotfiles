@@ -10,13 +10,11 @@ plugins = [
   "frontend-design@claude-plugins-official",
   "mattpocock-skills@mattpocock",
   "modern-web-guidance@googlechrome",
-  "plannotator@plannotator",
 ]
 
 [claude.marketplaces]
 googlechrome = "GoogleChrome/modern-web-guidance"
 mattpocock = "mattpocock/skills"
-plannotator = "backnotprop/plannotator"
 
 [claude.identities.kirbtech]
 plugins = ["kirbtech-skills@kirbtech"]
