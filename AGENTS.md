@@ -176,7 +176,7 @@ renders empty until `codex` is on `PATH`, like the Claude one.
 Codex reads Claude-format marketplaces (`.claude-plugin/marketplace.json`), so
 the list is the subset of the Claude plugins that work in Codex. Codex loads a
 plugin's skills and MCP servers but not its agents, LSP servers or hooks, so
-`code-simplifier`, the `*-lsp` plugins and `plannotator` stay Claude-only. Codex
+`code-simplifier` and the `*-lsp` plugins stay Claude-only. Codex
 has no built-in `claude-plugins-official`, so it is declared as a marketplace
 (`anthropics/claude-plugins-official`). Plugins update themselves at Codex
 startup; `codex plugin marketplace upgrade` refreshes the marketplaces by hand.
