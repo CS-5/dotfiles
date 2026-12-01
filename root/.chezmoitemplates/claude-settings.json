@@ -6,12 +6,15 @@
   "alwaysThinkingEnabled": true,
   "showThinkingSummaries": true,
   "effortLevel": "high",
+  "advisorModel": "fable",
   "tui": "fullscreen",
   "fileCheckpointingEnabled": true,
   "includeCoAuthoredBy": false,
   "env": {
     "ENABLE_TOOL_SEARCH": "1",
-    "CLAUDE_CODE_ENABLE_TELEMETRY": "1"
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
+    "BASH_MAX_OUTPUT_LENGTH": "15000"
   },
   "permissions": {
     "allow": [
