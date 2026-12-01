@@ -49,7 +49,8 @@ idiomatic_version_file_enable_tools = ["node", "go", "python", "bun"]
 minimum_release_age = "7d"
 
 # Pin SHA256 + per-platform download URLs in mise.lock alongside this config.
-# Survives upstream tampering and avoids GitHub rate limits on reinstall.
+# Survives upstream tampering and cuts GitHub API calls on reinstall
+# (attestation checks under `paranoid` still call the API).
 lockfile = true
 
 # Re-verify provenance/checksums on every install (auto-enables
@@ -65,6 +66,18 @@ node.verify = false
 
 # Install corepack shims after installing node
 node.corepack = true
+
+# Authenticate mise's GitHub API calls with gh's login. gh keeps its token in
+# the system keyring, which mise can't read, and unauthenticated calls share a
+# 60/hour limit per public IP that release lookups and attestation checks
+# exhaust, failing `mise upgrade`. A GITHUB_TOKEN in the environment still
+# wins; without gh or a login this yields nothing and mise goes unauthenticated.
+# mise runs it through the inline shell: cmd on Windows, hence %VAR% there.
+{{ if .isWindows -}}
+github.credential_command = 'gh auth token --hostname %MISE_CREDENTIAL_HOST%'
+{{- else -}}
+github.credential_command = 'gh auth token --hostname "$MISE_CREDENTIAL_HOST"'
+{{- end }}
 
 self_update.auto = true
 self_update.check_duration = "24h"
