@@ -1,9 +1,10 @@
 {{ if and (not .isWindows) (not .isOmarchy) -}}
 #!/bin/bash
 
-# Regenerate whenever any pinned tool version changes, not just when this
-# script changes — otherwise completions go stale as tools upgrade.
-# mise config hash: {{ include "private_dot_config/mise/conf.d/10-dotfiles.toml.tmpl" | sha256sum }}
+# Runs on every apply: mise tools track `latest`, so upgrades leave the mise
+# config unchanged and a config hash can't tell when completions are stale.
+# `update` applies before `mise upgrade`, so completions catch up with an
+# upgrade on the next apply.
 
 # Freshly mise-installed tools aren't on this non-interactive script's PATH
 # during the first apply (01-mise-install runs just before this); the shims
@@ -30,7 +31,7 @@ gen() {
 }
 
 gen gh gh completion -s fish
-gen mise mise completion fish # completion-time engine: usage (pinned in mise config)
+gen mise mise completion fish # completion-time engine: usage (installed via mise config)
 gen rg rg --generate complete-fish
 gen fd fd --gen-completions fish
 gen ast-grep ast-grep completions fish

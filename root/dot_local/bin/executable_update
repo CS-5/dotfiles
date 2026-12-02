@@ -79,7 +79,8 @@ main() {
     # so data keys the new templates rely on exist before they are applied.
     chezmoi update --init
 
-    # After the pull: the applied mise config may pin newer tool versions.
+    # mise tools track `latest`, which any installed version already satisfies,
+    # so `mise install` never moves them; this is what does.
     if command -v mise >/dev/null 2>&1; then
         step "Upgrading mise tools"
         mise upgrade
