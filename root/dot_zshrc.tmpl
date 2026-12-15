@@ -9,6 +9,12 @@ fi
 {{- end }}
 
 export PATH="$HOME/.opencode/bin:$PATH"
+{{- if .isMac }}
+# Rex bundles its CLI inside the app.
+rex_cli_dir="/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS"
+[[ -d "$rex_cli_dir" ]] && export PATH="$rex_cli_dir:$PATH"
+unset rex_cli_dir
+{{- end }}
 export PATH="{{ .binDirAbs }}:$PATH"
 {{ template "env-posix" . }}
 {{- template "posix-agents" . }}
