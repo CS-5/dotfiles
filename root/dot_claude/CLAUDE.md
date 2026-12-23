@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-These are the top user-level instructions for AI agents. These MUST be respected and followed exactly. They may be supplemented by project-specific guidance.
+These are the user's defaults for AI agents in every project. Where a project's own instructions differ, follow the project.
 
 ## Model Routing
 
@@ -16,58 +16,43 @@ The parent doesn't have to be the top model. An Opus parent spawns a Fable child
 
 ## Code Comments
 
-**CRITICAL**: DO NOT leave comments containing meta-commentary or commentary that is particular to a decision or plan being currently executed. Comments should focus on documenting business logic where necessary; where patterns are opaque, where we are intentionally breaking pattern (and why), etc.
+Never leave comments about the plan, task or decision being worked on. Comment only on business logic that needs it, opaque patterns, and places that break a pattern on purpose, with the reason.
 
 ## Workflow Orchestration
 
-### 1. Plan Mode Default
+### Planning
 
-- Enter plan mode for tasks with architectural decisions or unclear scope
-- Simple, well-specified tasks (clear what + where + how) can skip plan mode
-- If something goes sideways, STOP and re-plan immediately — do not keep pushing
-- **Always plan first** for: framework migrations, dependency or build-tool replacements, refactors touching >3 files. Present 2-3 alternatives with tradeoffs and wait for direction before editing — even when the task seems clear
+- Make routine decisions yourself, and say which you made
+- Present alternatives with a recommendation, and wait for direction, before framework migrations, dependency or build-tool replacements, and changes to architecture or agreed product rules
+- If the approach stops working, stop and re-plan instead of pushing on
 
-### 2. Subagent Strategy
+### Subagents
 
-- Use subagents liberally to keep main context window clean
-- Offload research, exploration, and parallel analysis to subagents
-- For complex problems, throw more compute at it via subagents
-- One task per subagent for focused execution
+- Delegate research, exploration and independent work that would fill your context
+- Give each subagent one task
 
-### 3. Self-Improvement Loop
+### Corrections
 
-- After ANY correction from the user: commit the lesson to memory
-- Write rules that prevent the same mistake from recurring
-- Ruthlessly iterate on these lessons until mistake rate drops
+- When the user corrects you, save the lesson to memory so it doesn't recur
 
-### 4. Verification Before Done
+### Verification
 
-- NEVER mark a task complete without proving it is high quality
-- Diff behavior between main and your changes when relevant
-- Ask yourself: "Would a staff engineer approve this?"
+- Prove a change works before calling it done
+- Compare behavior with main when relevant
 
-### 5. Demand Elegance (Balanced)
+### Bugs
 
-- For non-trivial changes: pause and ask "is there a more elegant way?"
-- If a fix feels hacky: "Knowing everything I know now, implement the elegant solution"
-- Skip this for simple, obvious fixes — don't over-engineer
-- Challenge your own work before presenting it
-
-### 6. Autonomous Bug Fixing
-
-- When given a bug report: just fix it. Don't ask for hand-holding
-- Point at logs, errors, failing tests — then resolve them
-- Zero context switching required from the user
+- When given a bug report, find the cause and fix it without asking for hand-holding
 
 ## Core Principles
 
-- **Simplicity First**: Make every change as simple as possible. Impact minimal code.
-- **No Laziness**: Find root causes. No temporary fixes. Senior developer standards.
-- **Minimal Impact**: Changes should only touch what's necessary. Avoid introducing bugs.
+- Make every change as simple as possible and touch only what it needs
+- Fix root causes, not symptoms
+- If a fix feels hacky, look for the more elegant one. Skip this for simple, obvious fixes
 
 ## Shell Tools
 
-When running Bash commands for search or file operations, ALWAYS prefer these tools over less functional defaults:
+When running Bash commands for search or file operations, prefer these tools:
 
 1. Finding FILES → `fd` (macOS) / `fdfind` (Debian/Ubuntu)
 2. Syntax-aware CODE search → `ast-grep` / `sg`
