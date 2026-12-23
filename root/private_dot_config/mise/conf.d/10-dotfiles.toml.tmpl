@@ -57,6 +57,11 @@ minimum_release_age = "7d"
 # (attestation checks under `paranoid` still call the API).
 lockfile = true
 
+# Coding agents create Spark worktrees constantly, and mise refuses to run in
+# a new one until its config is trusted. Covers every checkout under these
+# folders, so mise runs any config found there without asking.
+trusted_config_paths = ["~/dev/personal/spark", "~/.t3/worktrees/spark"]
+
 # Re-verify provenance/checksums on every install (auto-enables
 # locked_verify_provenance). Falls back to checksum-only when provenance
 # metadata is unavailable, so this stays safe with mixed backends.
