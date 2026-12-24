@@ -9,15 +9,30 @@
 [omarchy]
 
 # Arch and Omarchy repo packages, installed with `omarchy pkg add`.
-packages = ["bitwarden", "efibootmgr", "fwupd", "usbutils"]
+#
+# The coding-agent CLIs are listed here, not as `ai cli <agent>` installers,
+# because those replace ~/.claude/CLAUDE.md and the other agents' managed
+# instructions with links to Omarchy's own ~/.agents/AGENTS.md.
+packages = [
+  "bitwarden",
+  "efibootmgr",
+  "fwupd",
+  "usbutils",
+  "claude-code",
+  "openai-codex",
+  "antigravity-cli",
+  "github-copilot-cli",
+  "opencode",
+]
 
 # AUR packages, installed with `omarchy pkg aur add`.
 aur = ["hyprmoncfg"]
 
-# Omarchy's installers do more than install a package (set the app as the
-# Omarchy default, wire it into the theme system, ...), so they are preferred
-# whenever one exists. `package` is the sentinel: the installer runs only while
-# that package is missing.
+# Omarchy's installers do more than install a package (wire the app into the
+# theme system, set browser policies, ...), so they are preferred whenever one
+# exists. Only the terminal one also makes its app the default; choose the
+# others per machine with `omarchy default browser|editor <name>`. `package` is
+# the sentinel: the installer runs only while that package is missing.
 [[omarchy.installers]]
 command = "terminal ghostty"
 package = "ghostty"
@@ -40,8 +55,8 @@ package = "claude-desktop"
 
 # Third-party Omarchy shell plugins, cloned into ~/.config/omarchy/plugins.
 # Only installed, never enabled: shell.json is yours, so place each one once
-# per machine with `omarchy plugin enable <id>`. `omarchy plugin update` keeps
-# them current.
+# per machine with `omarchy plugin enable <id>`. `update` offers their updates,
+# showing the changes first (`omarchy plugin update`).
 [[omarchy.plugins]]
 id = "bobbynicholas.omaland"
 url = "https://github.com/bobby-nicholas/omaland.git"

@@ -9,8 +9,8 @@ My personal dotfiles, managed with [chezmoi](https://www.chezmoi.io/).
 Clone and run the bootstrap script. It installs mise, chezmoi, fish, Claude
 Code, Codex, Antigravity CLI, GitHub Copilot CLI, and opencode, then applies the
 dotfiles. On [Omarchy](https://omarchy.org/) it installs through Omarchy's own
-commands instead, keeps bash as the shell, and leaves the coding-agent CLIs that
-Omarchy already provides to Omarchy:
+commands instead, keeps bash as the shell, and gets the coding-agent CLIs as
+Omarchy packages:
 
 ```sh
 git clone https://github.com/CS-5/dotfiles.git ~/.local/share/chezmoi

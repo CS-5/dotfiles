@@ -24,5 +24,13 @@ hl.config({
   },
 })
 
+-- Three-finger swipes drag the workspace along with the fingers. Omarchy's own
+-- left/right swipes (default/hypr/gestures.lua) would win over this one, so they
+-- go first; its other gestures stay. Hyprland rejects unsetting a gesture that
+-- isn't there, hence the check for hyprland.lua having turned them all off.
 -- https://wiki.hypr.land/Configuring/Advanced-and-Cool/Gestures/
+if _G.omarchy_default_gestures ~= false then
+  hl.gesture({ fingers = 3, direction = "left", action = "unset" })
+  hl.gesture({ fingers = 3, direction = "right", action = "unset" })
+end
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })

@@ -24,7 +24,8 @@ done
 
 missing_aur=()
 for pkg in "${aur[@]}"; do
-    pacman -Q "$pkg" &>/dev/null || missing_aur+=("$pkg")
+    # -T also accepts a package that provides this one (hyprmoncfg-bin).
+    pacman -T "$pkg" &>/dev/null || missing_aur+=("$pkg")
 done
 
 installers=()
@@ -49,6 +50,9 @@ fi
 
 if ((${#missing[@]})); then
     omarchy pkg add "${missing[@]}" || warn "could not install: ${missing[*]}"
+    # Puts Omarchy's account switcher in front of the agent CLIs, as its own
+    # agent installers do. Their herdr hooks and app launchers are left out.
+    omarchy-agent-account-dispatch || warn "could not set up agent account switching"
 fi
 
 if ((${#missing_aur[@]})); then

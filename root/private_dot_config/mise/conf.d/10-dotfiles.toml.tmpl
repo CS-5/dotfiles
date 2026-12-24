@@ -1,75 +1,78 @@
+{{- $age := "7d" -}}
+{{- $latest := `"latest"` -}}
+{{- $lts := `"lts"` -}}
+{{- if .isOmarchy -}}
+{{-   $latest = printf `{ version = "latest", minimum_release_age = %q }` $age -}}
+{{-   $lts = printf `{ version = "lts", minimum_release_age = %q }` $age -}}
+{{- end -}}
 # Managed by chezmoi as a conf.d drop-in, so ~/.config/mise/config.toml stays
-# free for `mise use -g` (yours, or Omarchy's agent wrappers). A version set
+# free for `mise use -g` (yours, or Omarchy's installers). A version set
 # there, or in a project's own mise config, outranks the one here.
 #
 # These are machine-wide defaults, so they track `latest` (held back by
 # minimum_release_age below) and projects pin what they need. node stays on
 # `lts`: its `latest` is the odd-numbered Current line.
+{{- if .isOmarchy }}
+#
+# `omarchy update` upgrades mise tools with MISE_MINIMUM_RELEASE_AGE=0, which
+# outranks the setting below but not a tool's own option, so each tool repeats
+# the age here.
+{{- end }}
 [tools]
-lazydocker = "latest"
-ast-grep = "latest"
-hyperfine = "latest"
-duf = "latest"
-lsd = "latest"
-gh = "latest"
-worktrunk = "latest"
-cloudflared = "latest"
-aube = "latest"
-hunk = "latest"
+lazydocker = {{ $latest }}
+ast-grep = {{ $latest }}
+hyperfine = {{ $latest }}
+duf = {{ $latest }}
+lsd = {{ $latest }}
+gh = {{ $latest }}
+worktrunk = {{ $latest }}
+cloudflared = {{ $latest }}
+aube = {{ $latest }}
+hunk = {{ $latest }}
 
-"github:Ataraxy-Labs/sem" = "latest"
+"github:Ataraxy-Labs/sem" = {{ $latest }}
 {{ if not .isOmarchy -}}
 # Omarchy installs these as system packages.
-starship = "latest"
-lazygit = "latest"
-fd = "latest"
-fzf = "latest"
-jq = "latest"
-ripgrep = "latest"
-zoxide = "latest"
-usage = "latest"
+starship = {{ $latest }}
+lazygit = {{ $latest }}
+fd = {{ $latest }}
+fzf = {{ $latest }}
+jq = {{ $latest }}
+ripgrep = {{ $latest }}
+zoxide = {{ $latest }}
+usage = {{ $latest }}
 {{ end -}}
 {{ if not .isWindows -}}
 {{ if not .isOmarchy -}}
 # Omarchy ships herdr as a package and deletes mise copies of it: a stale
 # client would shadow /usr/bin/herdr with an older wire protocol.
-herdr = "latest"
+herdr = {{ $latest }}
 {{ end -}}
-zellij = "latest"
-"github:zyedidia/eget" = "latest"
+zellij = {{ $latest }}
+"github:zyedidia/eget" = {{ $latest }}
 {{- end }}
 {{ if not .isDc -}}
-go = "latest"
-node = "lts"
-bun = "latest"
-python = "latest"
-pnpm = "latest"
+go = {{ $latest }}
+node = {{ $lts }}
+bun = {{ $latest }}
+python = {{ $latest }}
+pnpm = {{ $latest }}
 {{- end }}
 
 [settings]
 
 # `latest` resolves only to releases at least this old, so a compromised
 # release has a week to be caught and yanked before it lands here.
-minimum_release_age = "7d"
+minimum_release_age = {{ $age | quote }}
 
-# Pin SHA256 + per-platform download URLs in mise.lock alongside this config.
-# Survives upstream tampering and cuts GitHub API calls on reinstall
-# (attestation checks under `paranoid` still call the API).
+# Create a mise.lock (exact versions, URLs, checksums) next to each project's
+# config. It doesn't lock the tools above: only `mise lock --global` does.
 lockfile = true
 
 # Re-verify provenance/checksums on every install (auto-enables
 # locked_verify_provenance). Falls back to checksum-only when provenance
 # metadata is unavailable, so this stays safe with mixed backends.
 paranoid = true
-
-# The upstream nodejs signing key's creation date drifts newer than the
-# tarball signature timestamp, which trips gpg with "Time conflict" and
-# fails `mise install`. Tarballs are still SHA-checksum verified against
-# mise's release metadata; we only skip the PGP layer.
-node.verify = false
-
-# Install corepack shims after installing node
-node.corepack = true
 
 # Authenticate mise's GitHub API calls with gh's login. gh keeps its token in
 # the system keyring, which mise can't read, and unauthenticated calls share a
@@ -83,7 +86,8 @@ github.credential_command = 'gh auth token --hostname %MISE_CREDENTIAL_HOST%'
 github.credential_command = 'gh auth token --hostname "$MISE_CREDENTIAL_HOST"'
 {{- end }}
 
-self_update.auto = true
+# Off in dev containers, whose images may pin a mise version on purpose.
+self_update.auto = {{ not .isDc }}
 self_update.check_duration = "24h"
 self_update.minimum_release_age = "24h"
 
