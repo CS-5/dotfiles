@@ -3,10 +3,16 @@
   Claude Code rewrites settings.json with its own key order. Keep the live file
   byte-for-byte when it is semantically equal to the managed settings (toJson
   sorts keys), so reordering alone never shows up as a diff.
+
+  modelSettings is carried over from the live file: `/effort` and `/autocompact`
+  save their per-model choices there, so it belongs to the machine.
 */ -}}
-{{- $managed := includeTemplate "claude-settings.json" . -}}
 {{- $current := get .chezmoi "stdin" -}}
-{{- if and $current (eq (fromJson $current | toJson) (fromJson $managed | toJson)) -}}
+{{- $live := dict -}}
+{{- if $current -}}{{- $live = fromJson $current -}}{{- end -}}
+{{- $data := merge (dict "modelSettings" (get $live "modelSettings")) . -}}
+{{- $managed := includeTemplate "claude-settings.json" $data -}}
+{{- if and $current (eq ($live | toJson) (fromJson $managed | toJson)) -}}
 {{- $current -}}
 {{- else -}}
 {{- $managed -}}

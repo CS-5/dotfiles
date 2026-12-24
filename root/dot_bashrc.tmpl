@@ -45,10 +45,6 @@ if command -v zoxide >/dev/null 2>&1; then
 fi
 {{- end }}
 
-if command -v mcfly >/dev/null 2>&1; then
-    eval "$(mcfly init bash)"
-fi
-
 [[ "$TERM_PROGRAM" == "vscode" ]] && . "$(code --locate-shell-integration-path bash)"
 {{- if not .isOmarchy }}
 

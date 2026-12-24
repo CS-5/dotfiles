@@ -9,7 +9,21 @@
 [omarchy]
 
 # Arch and Omarchy repo packages, installed with `omarchy pkg add`.
-packages = ["bitwarden", "efibootmgr", "fwupd", "usbutils"]
+#
+# The coding-agent CLIs are listed here, not as `ai cli <agent>` installers,
+# because those replace ~/.claude/CLAUDE.md and the other agents' managed
+# instructions with links to Omarchy's own ~/.agents/AGENTS.md.
+packages = [
+  "bitwarden",
+  "efibootmgr",
+  "fwupd",
+  "usbutils",
+  "claude-code",
+  "openai-codex",
+  "antigravity-cli",
+  "github-copilot-cli",
+  "opencode",
+]
 
 # AUR packages, installed with `omarchy pkg aur add`.
 aur = ["hyprmoncfg"]

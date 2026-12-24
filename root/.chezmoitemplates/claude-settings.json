@@ -3,46 +3,20 @@
 {{- if .isOmarchy }}
   "theme": "custom:omarchy",
 {{- end }}
-  "alwaysThinkingEnabled": true,
   "showThinkingSummaries": true,
-  "effortLevel": "high",
-  "advisorModel": "fable",
   "tui": "fullscreen",
-  "fileCheckpointingEnabled": true,
-  "includeCoAuthoredBy": false,
+{{- with get . "modelSettings" }}
+  "modelSettings": {{ . | toPrettyJson | indent 2 | trim }},
+{{- end }}
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
   "env": {
-    "ENABLE_TOOL_SEARCH": "1",
-    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
-    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
-    "BASH_MAX_OUTPUT_LENGTH": "15000"
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
   },
   "permissions": {
-    "allow": [
-      "Bash(ast-grep:*)",
-      "Bash(awk:*)",
-      "Bash(command:*)",
-      "Bash(fd:*)",
-      "Bash(fdfind:*)",
-      "Bash(find:*)",
-      "Bash(fzf:*)",
-      "Bash(git blame:*)",
-      "Bash(git branch:*)",
-      "Bash(git diff:*)",
-      "Bash(git log:*)",
-      "Bash(git rev-parse:*)",
-      "Bash(git show:*)",
-      "Bash(git status:*)",
-      "Bash(go doc:*)",
-      "Bash(go vet:*)",
-      "Bash(jq:*)",
-      "Bash(ls:*)",
-      "Bash(rg:*)",
-      "Bash(sed:*)",
-      "Bash(sg:*)",
-      "Bash(wc:*)",
-      "Bash(which:*)",
-      "WebSearch"
-    ],
     "deny": [
       "Read(**/.env)",
       "Read(**/.env.*)",
@@ -64,9 +38,5 @@
 {{- range $name, $repo := merge (dict) .claude.marketplaces (dig "identities" .identity "marketplaces" dict .claude) -}}
 {{- $_ := set $known $name (dict "source" (dict "source" "github" "repo" $repo)) -}}
 {{- end }}
-  "extraKnownMarketplaces": {{ $known | toPrettyJson | indent 2 | trim }},
-  "statusLine": {
-    "type": "command",
-    "command": "bash ~/.claude/statusline.sh"
-  }
+  "extraKnownMarketplaces": {{ $known | toPrettyJson | indent 2 | trim }}
 }

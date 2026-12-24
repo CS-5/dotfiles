@@ -1,7 +1,8 @@
-# CLAUDE.md
+# {{ if .claude }}CLAUDE.md{{ else }}AGENTS.md{{ end }}
 
 These are the user's defaults for AI agents in every project. Where a project's own instructions differ, follow the project.
 
+{{ if .claude -}}
 ## Model Routing
 
 **IMPORTANT:** There is never one best tool for the job, so pick the correct tool according to the following directives. Never use the highest capability model directly for implementation or code searching. Context and tokens are very limited, so be mindful of these limits and efficient. 
@@ -14,6 +15,7 @@ The higher your tier, the more you delegate. Push the work down, keep your own c
 
 The parent doesn't have to be the top model. An Opus parent spawns a Fable child for the one hard call. The child answers and returns. Work above your tier? Return it, don't burn tokens on it.
 
+{{ end -}}
 ## Code Comments
 
 Never leave comments about the plan, task or decision being worked on. Comment only on business logic that needs it, opaque patterns, and places that break a pattern on purpose, with the reason.
@@ -59,5 +61,7 @@ When running Bash commands for search or file operations, prefer these tools:
 3. Finding TEXT or STRINGS → `rg`
 4. Selecting from multiple results → pipe to `fzf`
 5. Interacting with JSON → `jq`
+{{- if .claude }}
 
 Note: Claude Code's built-in Grep, Glob, and Read tools are acceptable for simple, single-shot searches. Use the shell tools above when you need advanced features (e.g., multi-line patterns, syntax-aware matching, complex filtering, or piped workflows).
+{{- end }}

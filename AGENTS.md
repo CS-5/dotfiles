@@ -19,7 +19,7 @@ This is a personal dotfiles repository managed with [chezmoi](https://www.chezmo
 
 Shell-agnostic commands applied by chezmoi to `~/.local/bin` (source: `root/dot_local/bin/`), so one bash implementation serves fish, bash, and zsh. Not applied on Windows (ignored via `.chezmoiignore.tmpl`):
 
-- `update` - Updates everything: system packages (apt or pacman on Linux, `omarchy update -y` on Omarchy, brew on macOS), mise itself, chezmoi, then `chezmoi update --init` (pull latest dotfiles, regenerate the config from `.chezmoi.toml.tmpl`, apply), then `mise upgrade` to move the mise tools to their newest release past the age gate, then each coding-agent CLI's own updater (`claude update`, `codex update`, `copilot update`, `agy update`, `opencode upgrade`) for whichever are installed — `install.sh` installs these with their vendor installers, not mise, so they can self-update; a failure is reported and skipped. On Omarchy, a CLI that Omarchy's mise config provides is left to Omarchy (see Omarchy). The mise and chezmoi self-updates are skipped over when the binary is package-managed — the system-package step above already covered it
+- `update` - Updates everything: system packages (apt or pacman on Linux, `omarchy update -y` on Omarchy, brew on macOS), mise itself, chezmoi, then `chezmoi update --init` (pull latest dotfiles, regenerate the config from `.chezmoi.toml.tmpl`, apply), then `mise upgrade` to move the mise tools to their newest release past the age gate, then each coding-agent CLI's own updater (`claude update`, `codex update`, `copilot update`, `agy update`, `opencode upgrade`) for whichever are installed — `install.sh` installs these with their vendor installers, not mise, so they can self-update; a failure is reported and skipped. On Omarchy these CLIs are system packages, updated with the rest (see Omarchy). The mise and chezmoi self-updates are skipped over when the binary is package-managed — the system-package step above already covered it
 - `clean` - Prunes what `update` leaves behind: orphaned system packages and caches (`apt-get autoremove --purge`/`clean`, `pacman -Rns` of `-Qtdq` orphans + `-Sc`, `brew autoremove`/`cleanup --prune=all`), mise tool versions no longer referenced by any config (`mise prune`), and mise's download cache. On Omarchy the system-package step is skipped: `omarchy update` already removes orphans and prunes the cache down to two versions per package, its offline rollback path
 - `bitwarden-ssh-sock` - Prints the SSH agent socket on machines where Bitwarden is the agent (see SSH Agent); `--forwarded` exits 0 only inside an SSH session with a forwarded agent. Applied only when `bitwardenSshAgent` is true (everywhere except dev containers, WSL and Windows)
 - `git-signing-agent` - Dev containers: turns commit signing on when the forwarded SSH agent holds a key registered with GitHub as a signing key, and off otherwise (see Git Signing). Shells run it at startup with `--quiet`; run it by hand after (re)connecting an agent. Applied only when `isDc` and `gitSign` are true
@@ -101,6 +101,10 @@ Bitwarden leaves its socket file on disk after quitting, so the check stays stab
 
 CLI tools are managed by [mise](https://mise.jdx.dev/) via `root/private_dot_config/mise/conf.d/10-dotfiles.toml.tmpl`, applied as a `conf.d` drop-in. Every tool tracks `latest` (node: `lts`) behind a 7-day `minimum_release_age` gate, so `latest` only resolves to releases at least a week old; these are machine-wide defaults, and projects pin the versions they need in their own mise config, which outranks the drop-in. An installed version already satisfies `latest`, so tools stay where they are until `mise upgrade` (run by `update`) moves them forward. Language SDKs and package managers (go, node, bun, python, pnpm) are conditionally included only outside dev containers (`not .isDc`). On Omarchy, tools Omarchy installs as system packages (starship, lazygit, fd, fzf, jq, ripgrep, zoxide, usage, herdr) are left out. Tools are installed automatically during `chezmoi apply` via the `run_onchange_after_01-mise-install.sh.tmpl` script. The drop-in also sets `github.credential_command` to `gh auth token`, so mise's GitHub API calls (release lookups, attestation checks) use gh's login: gh keeps its token in the system keyring, which mise can't read, and the unauthenticated limit of 60 requests/hour per IP is easily exhausted, failing `mise upgrade` and with it `update`. A `GITHUB_TOKEN` in the environment takes precedence; with gh missing or logged out, mise stays unauthenticated as before.
 
+mise updates itself (`self_update.auto`) from interactive use, except in dev containers, whose images may pin a mise version on purpose, and where a package manager installed it; `update` also runs `mise self-update` explicitly.
+
+The same 7-day release-age gate is set for the package managers: npm (`dot_npmrc`), bun (`dot_bunfig.toml`), aube (`private_dot_config/aube/config.toml`) and pnpm (`pnpm/config.yaml`, at a different path on each OS). pnpm 11 and later ignore this setting in their old `rc` file.
+
 `~/.config/mise/config.toml` is deliberately not managed: it belongs to `mise use -g`, whether you run it or Omarchy's agent wrappers fall back to it, so a managed copy would be reverted and rewritten on every apply. A version set there outranks the drop-in's. `modify_config.toml` only removes a `config.toml` that an older version of the dotfiles wrote (recognized by its top-level `minimum_release_age`/`idiomatic_version_file_enable_tools` settings, which `mise use -g` never writes); anything else passes through untouched.
 
 ### Chezmoi Automation Scripts
@@ -117,7 +121,32 @@ Post-install scripts in `root/.chezmoiscripts/` run automatically during `chezmo
 - `run_after_08-omarchy-packages.sh.tmpl` - Omarchy: installs whatever `.chezmoidata/omarchy.toml` lists that is missing (see Omarchy)
 - `run_after_09-git-signing.sh.tmpl` / `.ps1.tmpl` - Creates and registers the machine's signing key, writes `allowed_signers` from GitHub, and in dev containers runs `git-signing-agent` (see Git Signing)
 - `run_after_10-install-claude-config.sh.tmpl` - When `CLAUDE_CONFIG_DIR` points somewhere other than `~/.claude`, copies `CLAUDE.md`, `settings.json` and `skills/` from `~/.claude` into it
-- `run_after_11-mise-update.sh.tmpl` / `.ps1.tmpl` - Runs `mise self-update`. Failure is stepped over rather than aborting the apply: packagers can disable self-update so mise is updated through the package manager instead (Homebrew, Arch's and Omarchy's `mise`, distro and scoop/winget packages), and those builds exit nonzero — as does a root-owned mise an unprivileged user can't replace. Updating mise there belongs to whatever installed it. mise's package-manager refusal is expected on every apply there, so it is recognized by its message and stays silent (`update` says the mise is package-managed); any other failure is shown with mise's own reason
+
+### Agent Instructions and Skills
+
+Claude Code, Codex and Antigravity share one set of global instructions, the
+`agent-instructions.md` partial in `root/.chezmoitemplates/`. Parts that only
+make sense for Claude Code (model routing, its built-in search tools) are
+guarded with `{{ if .claude }}`. It renders to:
+
+| File | Read by |
+| --- | --- |
+| `~/.claude/CLAUDE.md` | Claude Code |
+| `~/.codex/AGENTS.md` | Codex |
+| `~/.gemini/config/AGENTS.md` | Antigravity |
+
+Antigravity adds up every global instructions file it finds under `~/.gemini`,
+so don't add a second one there.
+
+Skills written here are partials too, rendered to both `~/.claude/skills/`
+(Claude Code) and `~/.agents/skills/` (Codex and Antigravity). To add one, add
+the partial and a `SKILL.md.tmpl` that includes it under each of
+`dot_claude/skills/<name>/` and `dot_agents/skills/<name>/`.
+
+Codex's `config.toml` and Antigravity's `settings.json` are deliberately not
+managed: the apps rewrite them. Don't copy Claude Code permission rules into
+them either, since an "allow" rule there also lets the command run outside the
+sandbox.
 
 ### Claude Plugin Management
 
@@ -155,15 +184,17 @@ changes, following the same `run_onchange` pattern as the mise script.
 The script renders empty, and so neither runs nor is recorded, until the
 `claude` CLI is on `PATH` (`lookPath`). The first `install.sh` run installs
 Claude Code after `chezmoi apply`, so the plugins are picked up on the next
-apply (e.g. `update`). Hand-authored skills under
-`dot_claude/skills/` are unrelated — those are files applied directly to
-`~/.claude/skills/`.
+apply (e.g. `update`). Hand-authored skills are unrelated (see Agent
+Instructions and Skills).
 
 Claude Code rewrites `settings.json` in its own key order, so it is a
 `modify_` template: it keeps the live file untouched when it parses to the same
 JSON as the managed settings, and writes the managed version otherwise. Settings
 changed in the Claude Code UI still show up as a diff and are overwritten on
-apply; put anything you want kept into the partial.
+apply; put anything you want kept into the partial. The one exception is
+`modelSettings`, where `/effort` saves its level for each model: it is carried
+over from the live file. The partial has no `permissions.allow` list, since auto
+mode approves safe commands without one; the `deny` list still applies there.
 
 ### Codex Plugin Management
 
@@ -175,8 +206,8 @@ renders empty until `codex` is on `PATH`, like the Claude one.
 
 Codex reads Claude-format marketplaces (`.claude-plugin/marketplace.json`), so
 the list is the subset of the Claude plugins that work in Codex. Codex loads a
-plugin's skills and MCP servers but not its agents, LSP servers or hooks, so
-`code-simplifier` and the `*-lsp` plugins stay Claude-only. Codex
+plugin's skills, MCP servers and (once trusted) hooks, but not its agents or LSP
+servers, so `code-simplifier` and the `*-lsp` plugins stay Claude-only. Codex
 has no built-in `claude-plugins-official`, so it is declared as a marketplace
 (`anthropics/claude-plugins-official`). Plugins update themselves at Codex
 startup; `codex plugin marketplace upgrade` refreshes the marketplaces by hand.
@@ -205,7 +236,7 @@ On [Omarchy](https://omarchy.org/) (`isOmarchy`), the dotfiles layer on top of O
 - **Git** - `.chezmoiremove.tmpl` removes Omarchy's `~/.config/git/config`: git reads it beneath `~/.gitconfig`, so its `init.defaultBranch = master` and personal email would leak through on keys we leave unset. Its useful defaults are carried in `dot_gitconfig.tmpl`
 - **Packages** - `.chezmoidata/omarchy.toml` lists repo packages (`omarchy pkg add`), AUR packages (`omarchy pkg aur add`), Omarchy installers (`omarchy install <route>`, preferred whenever one exists because they also wire the app into Omarchy; each has a sentinel package that decides whether it still needs to run) and third-party shell plugins (`omarchy plugin add`, installed but never enabled, since `shell.json` is per-machine). `run_after_08-omarchy-packages.sh.tmpl` runs on every apply but does nothing once everything is present; failures only warn, and without a terminal for sudo it says what it skipped. Removing an entry never uninstalls anything
 - **Themes** - custom theme definitions live in `private_dot_config/omarchy/themes/<name>/` (`colors.toml`, `backgrounds/`) and appear in Omarchy's theme switcher; nothing here selects the active theme. Claude Code's settings use `"theme": "custom:omarchy"`, the theme file Omarchy regenerates on every theme change
-- **Updates** - `update` runs `omarchy update -y` (Omarchy blocks a direct `pacman -Syu` with a libalpm hook), and `install.sh` installs with `omarchy pkg add` and takes chezmoi from the Arch repos. Omarchy's mise config (`/etc/mise/conf.d/omarchy-tools.toml`) provides most coding-agent CLIs lazily, so `install.sh` and `update` skip their vendor installers/updaters for any CLI it declares (`omarchy-mise-default-tools declares <tool>`), unless the user opted out of Omarchy's default tools
+- **Updates** - `update` runs `omarchy update -y` (Omarchy blocks a direct `pacman -Syu` with a libalpm hook), and `install.sh` installs with `omarchy pkg add` and takes chezmoi from the Arch repos. The coding-agent CLIs are Omarchy packages, so `install.sh` and `update` skip the vendor installers and updaters there. They are listed under `packages`, not as `ai cli <agent>` installers, because those replace the managed instructions files with links to `~/.agents/AGENTS.md`; `omarchy agent instructions` and choosing a default agent do the same. `omarchy update` also upgrades mise tools with the release-age gate set to 0, so the 7-day gate doesn't hold on Omarchy
 
 ### Shell Abbreviations
 
@@ -252,7 +283,7 @@ On Windows, `run_onchange_after_03-windows-env.ps1.tmpl` persists env vars from 
 - `root/dot_gitconfig.tmpl` - Git configuration with conditional work includes
 - `root/dot_gitconfig-work.tmpl` - Work-specific git configuration
 - `root/private_dot_config/fish/config.fish.tmpl` - Fish shell configuration
-- `root/dot_bashrc.tmpl` - Bash configuration (Homebrew, starship, mise, zoxide, mcfly; on Omarchy, layered on Omarchy's rc)
+- `root/dot_bashrc.tmpl` - Bash configuration (Homebrew, starship, mise, zoxide; on Omarchy, layered on Omarchy's rc)
 - `root/dot_zshrc.tmpl` - Zsh configuration
 - `root/private_dot_config/brouter/config.toml.tmpl` - Brouter link-routing rules (macOS)
 - `root/private_dot_config/mise/conf.d/10-dotfiles.toml.tmpl` - mise tools and settings

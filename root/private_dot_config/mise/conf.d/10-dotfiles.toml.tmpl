@@ -52,24 +52,14 @@ pnpm = "latest"
 # release has a week to be caught and yanked before it lands here.
 minimum_release_age = "7d"
 
-# Pin SHA256 + per-platform download URLs in mise.lock alongside this config.
-# Survives upstream tampering and cuts GitHub API calls on reinstall
-# (attestation checks under `paranoid` still call the API).
+# Create a mise.lock (exact versions, URLs, checksums) next to each project's
+# config. It doesn't lock the tools above: only `mise lock --global` does.
 lockfile = true
 
 # Re-verify provenance/checksums on every install (auto-enables
 # locked_verify_provenance). Falls back to checksum-only when provenance
 # metadata is unavailable, so this stays safe with mixed backends.
 paranoid = true
-
-# The upstream nodejs signing key's creation date drifts newer than the
-# tarball signature timestamp, which trips gpg with "Time conflict" and
-# fails `mise install`. Tarballs are still SHA-checksum verified against
-# mise's release metadata; we only skip the PGP layer.
-node.verify = false
-
-# Install corepack shims after installing node
-node.corepack = true
 
 # Authenticate mise's GitHub API calls with gh's login. gh keeps its token in
 # the system keyring, which mise can't read, and unauthenticated calls share a
@@ -83,7 +73,8 @@ github.credential_command = 'gh auth token --hostname %MISE_CREDENTIAL_HOST%'
 github.credential_command = 'gh auth token --hostname "$MISE_CREDENTIAL_HOST"'
 {{- end }}
 
-self_update.auto = true
+# Off in dev containers, whose images may pin a mise version on purpose.
+self_update.auto = {{ not .isDc }}
 self_update.check_duration = "24h"
 self_update.minimum_release_age = "24h"
 

@@ -39,13 +39,6 @@ if [[ -r /etc/os-release ]] && grep -qx 'ID=omarchy' /etc/os-release; then
     IS_OMARCHY=true
 fi
 
-# Omarchy's mise config provides most coding-agent CLIs itself (and keeps them
-# current), unless this user opted out of Omarchy's default tools.
-omarchy_provides() {
-    [[ "$IS_OMARCHY" == "true" ]] && command -v omarchy-mise-default-tools >/dev/null 2>&1 &&
-        omarchy-mise-default-tools declares "$1"
-}
-
 # Runs a vendor's `curl | sh` installer: run_installer <url> <shell> [args...].
 # The script is downloaded in full before it runs. An installer that exits
 # before reading all of it (Antigravity's does when it is already installed)
@@ -145,54 +138,32 @@ if [[ "$IS_OMARCHY" != "true" ]]; then
 fi
 
 #### Coding-agent CLIs ####
-# Each with its vendor's installer, so it can self-update (see `update`),
-# except where Omarchy's mise config already provides it.
-
-#### Claude Code ####
-if omarchy_provides claude; then
-    log_info "Claude Code is provided by Omarchy"
-else
+# Each with its vendor's installer, so it can self-update (see `update`). On
+# Omarchy they are packages from .chezmoidata/omarchy.toml, which the apply
+# above installed.
+if [[ "$IS_OMARCHY" != "true" ]]; then
     show_progress "Installing Claude Code"
     run_installer https://claude.ai/install.sh bash
     log_success "Claude Code installed"
-fi
 
-#### Codex ####
-# CODEX_NON_INTERACTIVE: the installer otherwise offers to launch codex via
-# /dev/tty, which would stall an unattended bootstrap.
-if omarchy_provides codex; then
-    log_info "Codex is provided by Omarchy"
-else
+    # CODEX_NON_INTERACTIVE: the installer otherwise offers to launch codex via
+    # /dev/tty, which would stall an unattended bootstrap.
     show_progress "Installing Codex"
     CODEX_NON_INTERACTIVE=1 run_installer https://chatgpt.com/codex/install.sh sh
     log_success "Codex installed"
-fi
 
-#### Antigravity CLI ####
-if omarchy_provides antigravity-cli; then
-    log_info "Antigravity CLI is provided by Omarchy"
-else
     show_progress "Installing Antigravity CLI"
     run_installer https://antigravity.google/cli/install.sh bash
     log_success "Antigravity CLI installed"
-fi
 
-#### GitHub Copilot CLI ####
-# PREFIX pins ~/.local/bin; the installer would pick /usr/local when run as root.
-if omarchy_provides copilot; then
-    log_info "GitHub Copilot CLI is provided by Omarchy"
-else
+    # PREFIX pins ~/.local/bin; the installer would pick /usr/local when run as
+    # root.
     show_progress "Installing GitHub Copilot CLI"
     PREFIX="$HOME/.local" run_installer https://gh.io/copilot-install bash
     log_success "GitHub Copilot CLI installed"
-fi
 
-#### opencode ####
-# --no-modify-path: the installer would otherwise append to chezmoi-managed
-# shell configs, which already put ~/.opencode/bin on PATH.
-if omarchy_provides opencode; then
-    log_info "opencode is provided by Omarchy"
-else
+    # --no-modify-path: the installer would otherwise append to chezmoi-managed
+    # shell configs, which already put ~/.opencode/bin on PATH.
     show_progress "Installing opencode"
     run_installer https://opencode.ai/v2/install bash --no-modify-path
     log_success "opencode installed"
