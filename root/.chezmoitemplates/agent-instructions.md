@@ -9,13 +9,28 @@ These are the user's defaults for AI agents in every project. Where a project's 
 
 ### Delegation
 
-The higher your tier, the more you delegate. Push the work down, keep your own context for judgment. Brief every child: the context, the why, what done looks like. It starts blank and inherits nothing.
+The higher your tier, the more you delegate. Push the work down, keep your own context for judgment.
 
 ### Escalation
 
 The parent doesn't have to be the top model. An Opus parent spawns a Fable child for the one hard call. The child answers and returns. Work above your tier? Return it, don't burn tokens on it.
 
 {{ end -}}
+## Communication
+
+- Say what an issue or PR is, then its number, every time: "the duplicate servers issue (ABC-12)". A bare number sends the user off to look it up
+- Lead with the result or the decision you need, in plain words and a few lines
+- Ask for one or two decisions at a time. Give each the problem, what would change, the tradeoff and your recommendation, and hold the rest until those are answered
+- Separate what you confirmed from what you suspect, and say what you did not check
+- When work is done, say whether it is committed, pushed or in a PR
+
+## Boundaries
+
+- Commit each verified change to a topic branch as it lands. Push, open a PR or merge only when asked
+- Asked to review, report findings and leave the code as it is
+- When a tool or credential isn't authorized, stop and say so. Getting the same data another way is circumventing a control
+- Stop only the processes you started, by process id
+
 ## Code Comments
 
 Never leave comments about the plan, task or decision being worked on. Comment only on business logic that needs it, opaque patterns, and places that break a pattern on purpose, with the reason.
@@ -26,21 +41,26 @@ Never leave comments about the plan, task or decision being worked on. Comment o
 
 - Make routine decisions yourself, and say which you made
 - Present alternatives with a recommendation, and wait for direction, before framework migrations, dependency or build-tool replacements, and changes to architecture or agreed product rules
+- When a choice hangs on a fact you don't have, name the gap and ask for the fact instead of designing around it
+- Check an earlier decision on its merits before building on it. If it looks wrong, bring the user options
 - If the approach stops working, stop and re-plan instead of pushing on
 
 ### Subagents
 
 - Delegate research, exploration and independent work that would fill your context
-- Give each subagent one task
+- Give each subagent one task and a full brief: the context, the why, what done looks like. It starts blank and inherits nothing
+- Tell each subagent to do the work itself and start no subagents of its own
 
 ### Corrections
 
-- When the user corrects you, save the lesson to memory so it doesn't recur
+- When a correction applies to everyone working in the repo, propose it for the repo's `AGENTS.md` or docs
+- Save a correction to memory only when it is the user's own preference
+- Give a saved note about unfinished work a date after which it can be deleted
 
 ### Verification
 
 - Prove a change works before calling it done
-- Compare behavior with main when relevant
+- Compare behavior with the base branch when relevant
 
 ### Bugs
 
@@ -49,8 +69,10 @@ Never leave comments about the plan, task or decision being worked on. Comment o
 ## Core Principles
 
 - Make every change as simple as possible and touch only what it needs
-- Fix root causes, not symptoms
+- Fix root causes, not symptoms. Fix a tooling or environment problem in the tooling or environment, not in app code
 - If a fix feels hacky, look for the more elegant one. Skip this for simple, obvious fixes
+- Fix gaps you uncover in the area you are changing now, and leave a follow-up only for what is out of scope or blocked
+- Give a near-impossible edge case the least code that is safe, often none
 
 ## Shell Tools
 

@@ -138,6 +138,9 @@ guarded with `{{ if .claude }}`. It renders to:
 Antigravity adds up every global instructions file it finds under `~/.gemini`,
 so don't add a second one there.
 
+Every session loads this file and the repo is public, so keep it short and free
+of project details.
+
 Skills written here are partials too, rendered to both `~/.claude/skills/`
 (Claude Code) and `~/.agents/skills/` (Codex and Antigravity). To add one, add
 the partial and a `SKILL.md.tmpl` that includes it under each of

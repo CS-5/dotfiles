@@ -1,11 +1,13 @@
 ---
 name: deslop
-description: Remove AI code slop from the current branch's diff against main
+description: Remove AI code slop from the current branch's diff against its base branch
 ---
 
 # Remove AI code slop
 
-Check the diff against the main branch, and remove all AI generated slop introduced in this branch.
+Check the diff against the base branch, and remove all AI generated slop introduced in this branch.
+
+The base is the branch the work merges into: the open PR's base, else the one the project's instructions name, else the remote's default branch. Diff from the merge base (`git diff origin/<base>...HEAD`) and include uncommitted changes.
 
 This includes:
 
