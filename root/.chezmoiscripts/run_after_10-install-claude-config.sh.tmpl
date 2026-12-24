@@ -8,6 +8,12 @@ if [[ -z "${CLAUDE_CONFIG_DIR:-}" ]] || [[ "$CLAUDE_CONFIG_DIR" == "$HOME/.claud
     exit 0
 fi
 
+# Omarchy's extra Claude accounts link these files back to ~/.claude, and cp
+# fails when both names are the same file.
+if [[ "$CLAUDE_CONFIG_DIR/CLAUDE.md" -ef "$HOME/.claude/CLAUDE.md" ]]; then
+    exit 0
+fi
+
 mkdir -p "$CLAUDE_CONFIG_DIR"
 
 cp "$HOME/.claude/CLAUDE.md" "$CLAUDE_CONFIG_DIR/"

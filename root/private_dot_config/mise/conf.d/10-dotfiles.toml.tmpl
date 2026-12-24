@@ -1,56 +1,69 @@
+{{- $age := "7d" -}}
+{{- $latest := `"latest"` -}}
+{{- $lts := `"lts"` -}}
+{{- if .isOmarchy -}}
+{{-   $latest = printf `{ version = "latest", minimum_release_age = %q }` $age -}}
+{{-   $lts = printf `{ version = "lts", minimum_release_age = %q }` $age -}}
+{{- end -}}
 # Managed by chezmoi as a conf.d drop-in, so ~/.config/mise/config.toml stays
-# free for `mise use -g` (yours, or Omarchy's agent wrappers). A version set
+# free for `mise use -g` (yours, or Omarchy's installers). A version set
 # there, or in a project's own mise config, outranks the one here.
 #
 # These are machine-wide defaults, so they track `latest` (held back by
 # minimum_release_age below) and projects pin what they need. node stays on
 # `lts`: its `latest` is the odd-numbered Current line.
+{{- if .isOmarchy }}
+#
+# `omarchy update` upgrades mise tools with MISE_MINIMUM_RELEASE_AGE=0, which
+# outranks the setting below but not a tool's own option, so each tool repeats
+# the age here.
+{{- end }}
 [tools]
-lazydocker = "latest"
-ast-grep = "latest"
-hyperfine = "latest"
-duf = "latest"
-lsd = "latest"
-gh = "latest"
-worktrunk = "latest"
-cloudflared = "latest"
-aube = "latest"
-hunk = "latest"
+lazydocker = {{ $latest }}
+ast-grep = {{ $latest }}
+hyperfine = {{ $latest }}
+duf = {{ $latest }}
+lsd = {{ $latest }}
+gh = {{ $latest }}
+worktrunk = {{ $latest }}
+cloudflared = {{ $latest }}
+aube = {{ $latest }}
+hunk = {{ $latest }}
 
-"github:Ataraxy-Labs/sem" = "latest"
+"github:Ataraxy-Labs/sem" = {{ $latest }}
 {{ if not .isOmarchy -}}
 # Omarchy installs these as system packages.
-starship = "latest"
-lazygit = "latest"
-fd = "latest"
-fzf = "latest"
-jq = "latest"
-ripgrep = "latest"
-zoxide = "latest"
-usage = "latest"
+starship = {{ $latest }}
+lazygit = {{ $latest }}
+fd = {{ $latest }}
+fzf = {{ $latest }}
+jq = {{ $latest }}
+ripgrep = {{ $latest }}
+zoxide = {{ $latest }}
+usage = {{ $latest }}
 {{ end -}}
 {{ if not .isWindows -}}
 {{ if not .isOmarchy -}}
 # Omarchy ships herdr as a package and deletes mise copies of it: a stale
 # client would shadow /usr/bin/herdr with an older wire protocol.
-herdr = "latest"
+herdr = {{ $latest }}
 {{ end -}}
-zellij = "latest"
-"github:zyedidia/eget" = "latest"
+zellij = {{ $latest }}
+"github:zyedidia/eget" = {{ $latest }}
 {{- end }}
 {{ if not .isDc -}}
-go = "latest"
-node = "lts"
-bun = "latest"
-python = "latest"
-pnpm = "latest"
+go = {{ $latest }}
+node = {{ $lts }}
+bun = {{ $latest }}
+python = {{ $latest }}
+pnpm = {{ $latest }}
 {{- end }}
 
 [settings]
 
 # `latest` resolves only to releases at least this old, so a compromised
 # release has a week to be caught and yanked before it lands here.
-minimum_release_age = "7d"
+minimum_release_age = {{ $age | quote }}
 
 # Create a mise.lock (exact versions, URLs, checksums) next to each project's
 # config. It doesn't lock the tools above: only `mise lock --global` does.

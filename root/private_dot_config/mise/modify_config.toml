@@ -1,7 +1,7 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- /*
   ~/.config/mise/config.toml belongs to `mise use -g` (yours, or the fallback in
-  Omarchy's agent wrappers); the dotfiles' pins live in conf.d/10-dotfiles.toml.
+  Omarchy's installers); the dotfiles' pins live in conf.d/10-dotfiles.toml.
   Machines from before that move still have a config.toml the dotfiles wrote,
   and config.toml outranks conf.d, so its stale pins would win forever.
 

@@ -94,6 +94,14 @@ main() {
         done
     fi
 
+    # Plugins run unsandboxed inside the Omarchy shell and come straight from
+    # their git repos, so this shows each one's changes and asks. Last, so the
+    # rest of the update never waits on an answer.
+    if is_omarchy && [[ -t 0 && -t 1 ]]; then
+        step "Updating Omarchy shell plugins"
+        omarchy plugin update || echo "some plugins were not updated, skipping"
+    fi
+
     step "Update complete"
 }
 
